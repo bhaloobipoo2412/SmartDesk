@@ -1,34 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, MapPin, Moon, QrCode, Sun } from 'lucide-react';
-import { smartDeskApi } from './api/client';
-import { Sidebar } from './components/Sidebar';
-import { CommandDashboard } from './components/CommandDashboard';
-import { FloorPlanMatrix } from './components/FloorPlanMatrix';
-import { QrAttendanceView } from './components/QrAttendanceView';
-import { LeaveTrackerView } from './components/LeaveTrackerView';
-import { StandupFeedView } from './components/StandupFeedView';
-import type {
-  AnalyticsPayload,
-  BookingItem,
-  DeskItem,
-  GateScanLogItem,
-  LeaveRequestItem,
-  LeaveType,
-  NavSection,
-  StandupLogItem,
-  TimeSlot,
-  UserProfile,
-  UserRole,
-} from './types/smartdesk';
+import { smartDeskApi } from './api/client.js';
+import { Sidebar } from './components/Sidebar.jsx';
+import { CommandDashboard } from './components/CommandDashboard.jsx';
+import { FloorPlanMatrix } from './components/FloorPlanMatrix.jsx';
+import { QrAttendanceView } from './components/QrAttendanceView.jsx';
+import { LeaveTrackerView } from './components/LeaveTrackerView.jsx';
+import { StandupFeedView } from './components/StandupFeedView.jsx';
 
-function getTodayISO(): string {
+function getTodayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
   ).padStart(2, '0')}`;
 }
 
-const SECTION_LABELS: Record<NavSection, string> = {
+const SECTION_LABELS = {
   dashboard: 'Command Dashboard',
   'floor-plan': 'Interactive Floor Plan',
   'qr-entry': 'QR Entry & Attendance',
@@ -39,31 +26,30 @@ const SECTION_LABELS: Record<NavSection, string> = {
 export default function App() {
   const todayISO = useMemo(() => getTodayISO(), []);
 
-  const [isDark, setIsDark] = useState<boolean>(() => {
+  const [isDark, setIsDark] = useState(() => {
     if (typeof window === 'undefined') return false;
     return localStorage.getItem('smartdesk-theme') === 'dark';
   });
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [activeSection, setActiveSection] = useState('dashboard');
 
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [switchingRole, setSwitchingRole] = useState(false);
-  const [bootError, setBootError] = useState<string | null>(null);
+  const [bootError, setBootError] = useState(null);
 
   const [floorDate, setFloorDate] = useState(todayISO);
-  const [desks, setDesks] = useState<DeskItem[]>([]);
-  const [floorBookings, setFloorBookings] = useState<BookingItem[]>([]);
-  const [todayBookings, setTodayBookings] = useState<BookingItem[]>([]);
+  const [desks, setDesks] = useState([]);
+  const [floorBookings, setFloorBookings] = useState([]);
+  const [todayBookings, setTodayBookings] = useState([]);
   const [floorLoading, setFloorLoading] = useState(true);
 
-  const [gateLogs, setGateLogs] = useState<GateScanLogItem[]>([]);
-  const [leaves, setLeaves] = useState<LeaveRequestItem[]>([]);
-  const [standups, setStandups] = useState<StandupLogItem[]>([]);
-  const [analytics, setAnalytics] = useState<AnalyticsPayload | null>(null);
+  const [gateLogs, setGateLogs] = useState([]);
+  const [leaves, setLeaves] = useState([]);
+  const [standups, setStandups] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
 
-  // Sync theme class on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -76,7 +62,7 @@ export default function App() {
   }, [isDark]);
 
   const refreshWorkspaceData = useCallback(
-    async (targetFloorDate: string) => {
+    async (targetFloorDate) => {
       const [
         floorRes,
         todayFloorRes,
@@ -108,7 +94,6 @@ export default function App() {
     [todayISO]
   );
 
-  // Initial session bootstrap (starts in Employee view or Admin view seamlessly)
   useEffect(() => {
     let active = true;
     async function init() {
@@ -139,7 +124,6 @@ export default function App() {
     };
   }, [refreshWorkspaceData, todayISO]);
 
-  // Reload floor plan when selected date changes
   useEffect(() => {
     if (!currentUser) return;
     let active = true;
@@ -163,7 +147,7 @@ export default function App() {
     };
   }, [floorDate, currentUser, todayISO]);
 
-  async function handleSwitchRole(role: UserRole) {
+  async function handleSwitchRole(role) {
     if (switchingRole || currentUser?.role === role) return;
     setSwitchingRole(true);
     try {
@@ -175,22 +159,22 @@ export default function App() {
     }
   }
 
-  async function handleBookDesk(deskId: string, timeSlot: TimeSlot) {
+  async function handleBookDesk(deskId, timeSlot) {
     await smartDeskApi.createBooking(deskId, floorDate, timeSlot);
     await refreshWorkspaceData(floorDate);
   }
 
-  async function handleCancelBooking(bookingId: string) {
+  async function handleCancelBooking(bookingId) {
     await smartDeskApi.cancelBooking(bookingId);
     await refreshWorkspaceData(floorDate);
   }
 
-  async function handleRefreshQr(bookingId: string) {
+  async function handleRefreshQr(bookingId) {
     await smartDeskApi.refreshQrToken(bookingId);
     await refreshWorkspaceData(floorDate);
   }
 
-  async function handleSimulateGateScan(qrToken: string, gate: string) {
+  async function handleSimulateGateScan(qrToken, gate) {
     const result = await smartDeskApi.verifyQrCheckIn(qrToken, gate);
     await refreshWorkspaceData(floorDate);
     return {
@@ -199,29 +183,17 @@ export default function App() {
     };
   }
 
-  async function handleCreateLeave(payload: {
-    type: LeaveType;
-    startDate: string;
-    endDate: string;
-    reason: string;
-  }) {
+  async function handleCreateLeave(payload) {
     await smartDeskApi.createLeave(payload);
     await refreshWorkspaceData(floorDate);
   }
 
-  async function handleReviewLeave(
-    leaveId: string,
-    status: 'Approved' | 'Rejected'
-  ) {
+  async function handleReviewLeave(leaveId, status) {
     await smartDeskApi.reviewLeave(leaveId, status);
     await refreshWorkspaceData(floorDate);
   }
 
-  async function handleCreateStandup(payload: {
-    yesterday: string;
-    today: string;
-    blockers: string;
-  }) {
+  async function handleCreateStandup(payload) {
     await smartDeskApi.createStandup({ ...payload, date: todayISO });
     await refreshWorkspaceData(floorDate);
   }
@@ -256,13 +228,11 @@ export default function App() {
         pendingLeavesCount={pendingLeavesCount}
       />
 
-      {/* Main Content Shell */}
       <div
         className={`transition-[padding-left] duration-200 min-h-screen flex flex-col ${
           sidebarCollapsed ? 'pl-[72px]' : 'pl-[256px]'
         }`}
       >
-        {/* Top Workspace Header */}
         <header className="sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-6 flex items-center justify-between gap-8">
           <div className="flex items-center gap-2 text-sm min-w-0">
             <span className="text-slate-400 dark:text-slate-500 hidden sm:inline whitespace-nowrap">
@@ -311,7 +281,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Viewport Body */}
         <main className="flex-1 p-6 max-w-[1440px] w-full mx-auto">
           {bootError ? (
             <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-6 text-sm text-rose-800 dark:text-rose-200">

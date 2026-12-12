@@ -1,90 +1,12 @@
 import mongoose from 'mongoose';
-import { createSignedQrToken } from '../middleware/auth.ts';
-import { UserModel, type UserRole, type WorkMode } from '../models/User.ts';
-import { DeskModel, type DeskZone } from '../models/Desk.ts';
-import { BookingModel, type BookingStatus, type TimeSlot } from '../models/Booking.ts';
-import { LeaveRequestModel, type LeaveStatus, type LeaveType } from '../models/LeaveRequest.ts';
-import { StandupLogModel } from '../models/StandupLog.ts';
+import { createSignedQrToken } from '../middleware/auth.js';
+import { UserModel } from '../models/User.js';
+import { DeskModel } from '../models/Desk.js';
+import { BookingModel } from '../models/Booking.js';
+import { LeaveRequestModel } from '../models/LeaveRequest.js';
+import { StandupLogModel } from '../models/StandupLog.js';
 
-export interface UserRecord {
-  userId: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  department: string;
-  jobTitle: string;
-  avatarInitials: string;
-  workMode: WorkMode;
-}
-
-export interface DeskRecord {
-  deskId: string;
-  code: string;
-  zone: DeskZone;
-  row: number;
-  col: number;
-  amenities: string[];
-  hasDualMonitor: boolean;
-  isStandingDesk: boolean;
-  status: 'active' | 'maintenance';
-}
-
-export interface BookingRecord {
-  bookingId: string;
-  deskId: string;
-  deskCode: string;
-  zone: DeskZone;
-  userId: string;
-  userName: string;
-  userRoleTitle: string;
-  date: string;
-  timeSlot: TimeSlot;
-  status: BookingStatus;
-  qrToken: string;
-  qrGeneratedAt: number;
-  checkedInAt?: string;
-}
-
-export interface LeaveRequestRecord {
-  leaveId: string;
-  userId: string;
-  userName: string;
-  department: string;
-  type: LeaveType;
-  startDate: string;
-  endDate: string;
-  reason: string;
-  status: LeaveStatus;
-  reviewedBy?: string;
-  reviewedAt?: string;
-}
-
-export interface StandupLogRecord {
-  standupId: string;
-  userId: string;
-  userName: string;
-  userRoleTitle: string;
-  department: string;
-  date: string;
-  yesterday: string;
-  today: string;
-  blockers: string;
-  submittedAt: string;
-}
-
-export interface GateScanLogRecord {
-  logId: string;
-  bookingId: string;
-  deskCode: string;
-  userId: string;
-  userName: string;
-  gate: string;
-  scannedAt: string;
-  result: 'Verified' | 'Rejected';
-  note: string;
-}
-
-export function getDateOffsetISO(offsetDays = 0): string {
+export function getDateOffsetISO(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
   const year = d.getFullYear();
@@ -93,7 +15,7 @@ export function getDateOffsetISO(offsetDays = 0): string {
   return `${year}-${month}-${day}`;
 }
 
-export function getTimeNowFormatted(): string {
+export function getTimeNowFormatted() {
   return new Date().toLocaleTimeString('en-US', {
     hour12: false,
     hour: '2-digit',
@@ -102,7 +24,7 @@ export function getTimeNowFormatted(): string {
   });
 }
 
-const SEED_USERS: UserRecord[] = [
+const SEED_USERS = [
   {
     userId: 'usr-admin-01',
     name: 'Elena Vance',
@@ -265,8 +187,7 @@ const SEED_USERS: UserRecord[] = [
   },
 ];
 
-const SEED_DESKS: DeskRecord[] = [
-  // Zone 1: Engineering Pod (8 desks: 2 rows x 4 cols)
+const SEED_DESKS = [
   { deskId: 'dsk-eng-01', code: 'ENG-01', zone: 'Engineering Pod', row: 1, col: 1, amenities: ['Dual 4K Monitors', 'USB-C Dock', 'Standing Desk'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
   { deskId: 'dsk-eng-02', code: 'ENG-02', zone: 'Engineering Pod', row: 1, col: 2, amenities: ['Dual 4K Monitors', 'USB-C Dock'], hasDualMonitor: true, isStandingDesk: false, status: 'active' },
   { deskId: 'dsk-eng-03', code: 'ENG-03', zone: 'Engineering Pod', row: 1, col: 3, amenities: ['Dual 4K Monitors', 'Standing Desk', 'Ethernet 10G'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
@@ -276,7 +197,6 @@ const SEED_DESKS: DeskRecord[] = [
   { deskId: 'dsk-eng-07', code: 'ENG-07', zone: 'Engineering Pod', row: 2, col: 3, amenities: ['Dual 4K Monitors', 'Ethernet 10G'], hasDualMonitor: true, isStandingDesk: false, status: 'active' },
   { deskId: 'dsk-eng-08', code: 'ENG-08', zone: 'Engineering Pod', row: 2, col: 4, amenities: ['Dual 4K Monitors', 'Standing Desk'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
 
-  // Zone 2: Quiet Focus Zone (6 desks: 2 rows x 3 cols)
   { deskId: 'dsk-qfz-01', code: 'QFZ-01', zone: 'Quiet Focus Zone', row: 1, col: 1, amenities: ['Acoustic Booth Partition', '27" Display'], hasDualMonitor: false, isStandingDesk: true, status: 'active' },
   { deskId: 'dsk-qfz-02', code: 'QFZ-02', zone: 'Quiet Focus Zone', row: 1, col: 2, amenities: ['Acoustic Booth Partition', 'Dual 27" Displays'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
   { deskId: 'dsk-qfz-03', code: 'QFZ-03', zone: 'Quiet Focus Zone', row: 1, col: 3, amenities: ['Acoustic Partition', 'USB-C Dock'], hasDualMonitor: false, isStandingDesk: false, status: 'active' },
@@ -284,7 +204,6 @@ const SEED_DESKS: DeskRecord[] = [
   { deskId: 'dsk-qfz-05', code: 'QFZ-05', zone: 'Quiet Focus Zone', row: 2, col: 2, amenities: ['Acoustic Partition', '27" Display'], hasDualMonitor: false, isStandingDesk: false, status: 'active' },
   { deskId: 'dsk-qfz-06', code: 'QFZ-06', zone: 'Quiet Focus Zone', row: 2, col: 3, amenities: ['Acoustic Partition', 'Dual 27" Displays'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
 
-  // Zone 3: Creative Lounge (6 desks: 2 rows x 3 cols)
   { deskId: 'dsk-cre-01', code: 'CRE-01', zone: 'Creative Lounge', row: 1, col: 1, amenities: ['Studio Color Display', 'Wacom Dock', 'Whiteboard'], hasDualMonitor: false, isStandingDesk: true, status: 'active' },
   { deskId: 'dsk-cre-02', code: 'CRE-02', zone: 'Creative Lounge', row: 1, col: 2, amenities: ['Studio Color Display', 'Collaboration Table'], hasDualMonitor: false, isStandingDesk: false, status: 'active' },
   { deskId: 'dsk-cre-03', code: 'CRE-03', zone: 'Creative Lounge', row: 1, col: 3, amenities: ['32" Pro Display', 'USB-C Dock'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
@@ -292,27 +211,18 @@ const SEED_DESKS: DeskRecord[] = [
   { deskId: 'dsk-cre-05', code: 'CRE-05', zone: 'Creative Lounge', row: 2, col: 2, amenities: ['Dual Display', 'Whiteboard Wall'], hasDualMonitor: true, isStandingDesk: false, status: 'active' },
   { deskId: 'dsk-cre-06', code: 'CRE-06', zone: 'Creative Lounge', row: 2, col: 3, amenities: ['Studio Color Display', 'Standing Desk'], hasDualMonitor: false, isStandingDesk: true, status: 'active' },
 
-  // Zone 4: Executive Window Desks (4 desks: 1 row x 4 cols)
   { deskId: 'dsk-exc-01', code: 'EXC-01', zone: 'Executive Window Desks', row: 1, col: 1, amenities: ['Panoramic Skyline View', 'Dual 4K Monitors', 'Standing Desk'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
   { deskId: 'dsk-exc-02', code: 'EXC-02', zone: 'Executive Window Desks', row: 1, col: 2, amenities: ['Panoramic Skyline View', 'Ultrawide 49"', 'Privacy Glass'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
   { deskId: 'dsk-exc-03', code: 'EXC-03', zone: 'Executive Window Desks', row: 1, col: 3, amenities: ['Panoramic Skyline View', 'Dual 4K Monitors'], hasDualMonitor: true, isStandingDesk: false, status: 'active' },
   { deskId: 'dsk-exc-04', code: 'EXC-04', zone: 'Executive Window Desks', row: 1, col: 4, amenities: ['Panoramic Skyline View', 'Video Conf Bar', 'Standing Desk'], hasDualMonitor: true, isStandingDesk: true, status: 'active' },
 ];
 
-function createSeedBookings(): BookingRecord[] {
+function createSeedBookings() {
   const today = getDateOffsetISO(0);
   const tomorrow = getDateOffsetISO(1);
   const now = Date.now();
 
-  const initial: Array<{
-    bookingId: string;
-    deskId: string;
-    userId: string;
-    date: string;
-    timeSlot: TimeSlot;
-    status: BookingStatus;
-    checkedInAt?: string;
-  }> = [
+  const initial = [
     { bookingId: 'BK-2026-101', deskId: 'dsk-exc-01', userId: 'usr-admin-01', date: today, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Checked-In (On-Site)', checkedInAt: '08:47:12' },
     { bookingId: 'BK-2026-102', deskId: 'dsk-eng-04', userId: 'usr-emp-02', date: today, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Booked' },
     { bookingId: 'BK-2026-103', deskId: 'dsk-eng-01', userId: 'usr-emp-03', date: today, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Checked-In (On-Site)', checkedInAt: '09:04:33' },
@@ -325,14 +235,13 @@ function createSeedBookings(): BookingRecord[] {
     { bookingId: 'BK-2026-110', deskId: 'dsk-exc-02', userId: 'usr-emp-16', date: today, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Checked-In (On-Site)', checkedInAt: '08:38:54' },
     { bookingId: 'BK-2026-111', deskId: 'dsk-exc-03', userId: 'usr-emp-13', date: today, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Checked-In (On-Site)', checkedInAt: '09:01:22' },
     { bookingId: 'BK-2026-112', deskId: 'dsk-qfz-06', userId: 'usr-emp-15', date: today, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Booked' },
-    // Tomorrow sample reservations
     { bookingId: 'BK-2026-201', deskId: 'dsk-eng-01', userId: 'usr-emp-03', date: tomorrow, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Booked' },
     { bookingId: 'BK-2026-202', deskId: 'dsk-cre-02', userId: 'usr-emp-04', date: tomorrow, timeSlot: 'Full Day (09:00 - 18:00)', status: 'Booked' },
   ];
 
   return initial.map((item, idx) => {
-    const desk = SEED_DESKS.find((d) => d.deskId === item.deskId)!;
-    const user = SEED_USERS.find((u) => u.userId === item.userId)!;
+    const desk = SEED_DESKS.find((d) => d.deskId === item.deskId);
+    const user = SEED_USERS.find((u) => u.userId === item.userId);
     const ts = now - idx * 12000;
     return {
       bookingId: item.bookingId,
@@ -352,7 +261,7 @@ function createSeedBookings(): BookingRecord[] {
   });
 }
 
-function createSeedLeaves(): LeaveRequestRecord[] {
+function createSeedLeaves() {
   const today = getDateOffsetISO(0);
   const plus1 = getDateOffsetISO(1);
   const plus2 = getDateOffsetISO(2);
@@ -449,7 +358,7 @@ function createSeedLeaves(): LeaveRequestRecord[] {
   ];
 }
 
-function createSeedStandups(): StandupLogRecord[] {
+function createSeedStandups() {
   const today = getDateOffsetISO(0);
   return [
     {
@@ -527,7 +436,7 @@ function createSeedStandups(): StandupLogRecord[] {
   ];
 }
 
-function createSeedGateLogs(): GateScanLogRecord[] {
+function createSeedGateLogs() {
   return [
     {
       logId: 'GATE-8801',
@@ -577,15 +486,17 @@ function createSeedGateLogs(): GateScanLogRecord[] {
 }
 
 class WorkspaceStore {
-  public mongoConnected = false;
-  public users: UserRecord[] = [...SEED_USERS];
-  public desks: DeskRecord[] = [...SEED_DESKS];
-  public bookings: BookingRecord[] = createSeedBookings();
-  public leaves: LeaveRequestRecord[] = createSeedLeaves();
-  public standups: StandupLogRecord[] = createSeedStandups();
-  public gateLogs: GateScanLogRecord[] = createSeedGateLogs();
+  constructor() {
+    this.mongoConnected = false;
+    this.users = [...SEED_USERS];
+    this.desks = [...SEED_DESKS];
+    this.bookings = createSeedBookings();
+    this.leaves = createSeedLeaves();
+    this.standups = createSeedStandups();
+    this.gateLogs = createSeedGateLogs();
+  }
 
-  async init(): Promise<void> {
+  async init() {
     const uri = process.env.MONGODB_URI;
     if (!uri || uri.trim().length === 0) {
       this.mongoConnected = false;
@@ -597,75 +508,63 @@ class WorkspaceStore {
       this.mongoConnected = true;
       await this.seedMongoIfEmpty();
     } catch (err) {
-      console.warn('MongoDB unavailable, running with in-memory seeded store:', err instanceof Error ? err.message : err);
+      console.warn(
+        'MongoDB unavailable, running with in-memory seeded store:',
+        err instanceof Error ? err.message : err
+      );
       this.mongoConnected = false;
     }
   }
 
-  private async seedMongoIfEmpty(): Promise<void> {
-    const userCount = await UserModel.countDocuments();
-    if (userCount === 0) {
-      await UserModel.insertMany(this.users);
-    }
-    const deskCount = await DeskModel.countDocuments();
-    if (deskCount === 0) {
-      await DeskModel.insertMany(this.desks);
-    }
-    const bookingCount = await BookingModel.countDocuments();
-    if (bookingCount === 0) {
-      await BookingModel.insertMany(this.bookings);
-    }
-    const leaveCount = await LeaveRequestModel.countDocuments();
-    if (leaveCount === 0) {
-      await LeaveRequestModel.insertMany(this.leaves);
-    }
-    const standupCount = await StandupLogModel.countDocuments();
-    if (standupCount === 0) {
-      await StandupLogModel.insertMany(this.standups);
-    }
+  async seedMongoIfEmpty() {
+    if ((await UserModel.countDocuments()) === 0) await UserModel.insertMany(this.users);
+    if ((await DeskModel.countDocuments()) === 0) await DeskModel.insertMany(this.desks);
+    if ((await BookingModel.countDocuments()) === 0) await BookingModel.insertMany(this.bookings);
+    if ((await LeaveRequestModel.countDocuments()) === 0) await LeaveRequestModel.insertMany(this.leaves);
+    if ((await StandupLogModel.countDocuments()) === 0) await StandupLogModel.insertMany(this.standups);
   }
 
-  async getAllUsers(): Promise<UserRecord[]> {
+  async getAllUsers() {
     if (this.mongoConnected) {
-      return (await UserModel.find().lean()) as unknown as UserRecord[];
+      return UserModel.find().lean();
     }
     return this.users;
   }
 
-  async getUserById(userId: string): Promise<UserRecord | undefined> {
+  async getUserById(userId) {
     if (this.mongoConnected) {
       const doc = await UserModel.findOne({ userId }).lean();
-      return doc ? (doc as unknown as UserRecord) : undefined;
+      return doc || undefined;
     }
     return this.users.find((u) => u.userId === userId);
   }
 
-  async getAllDesks(): Promise<DeskRecord[]> {
+  async getAllDesks() {
     if (this.mongoConnected) {
-      return (await DeskModel.find().sort({ zone: 1, row: 1, col: 1 }).lean()) as unknown as DeskRecord[];
+      return DeskModel.find().sort({ zone: 1, row: 1, col: 1 }).lean();
     }
     return this.desks;
   }
 
-  async getBookingsByDate(date: string): Promise<BookingRecord[]> {
+  async getBookingsByDate(date) {
     if (this.mongoConnected) {
-      return (await BookingModel.find({
+      return BookingModel.find({
         date,
         status: { $ne: 'Cancelled' },
-      }).lean()) as unknown as BookingRecord[];
+      }).lean();
     }
     return this.bookings.filter((b) => b.date === date && b.status !== 'Cancelled');
   }
 
-  async getBookingById(bookingId: string): Promise<BookingRecord | undefined> {
+  async getBookingById(bookingId) {
     if (this.mongoConnected) {
       const doc = await BookingModel.findOne({ bookingId }).lean();
-      return doc ? (doc as unknown as BookingRecord) : undefined;
+      return doc || undefined;
     }
     return this.bookings.find((b) => b.bookingId === bookingId);
   }
 
-  async createBooking(record: BookingRecord): Promise<BookingRecord> {
+  async createBooking(record) {
     if (this.mongoConnected) {
       await BookingModel.create(record);
       return record;
@@ -674,17 +573,14 @@ class WorkspaceStore {
     return record;
   }
 
-  async updateBooking(
-    bookingId: string,
-    patch: Partial<BookingRecord>
-  ): Promise<BookingRecord | undefined> {
+  async updateBooking(bookingId, patch) {
     if (this.mongoConnected) {
       const updated = await BookingModel.findOneAndUpdate(
         { bookingId },
         { $set: patch },
         { new: true }
       ).lean();
-      return updated ? (updated as unknown as BookingRecord) : undefined;
+      return updated || undefined;
     }
     const idx = this.bookings.findIndex((b) => b.bookingId === bookingId);
     if (idx === -1) return undefined;
@@ -692,14 +588,14 @@ class WorkspaceStore {
     return this.bookings[idx];
   }
 
-  async getLeaves(): Promise<LeaveRequestRecord[]> {
+  async getLeaves() {
     if (this.mongoConnected) {
-      return (await LeaveRequestModel.find().sort({ startDate: 1 }).lean()) as unknown as LeaveRequestRecord[];
+      return LeaveRequestModel.find().sort({ startDate: 1 }).lean();
     }
     return [...this.leaves].sort((a, b) => a.startDate.localeCompare(b.startDate));
   }
 
-  async createLeave(record: LeaveRequestRecord): Promise<LeaveRequestRecord> {
+  async createLeave(record) {
     if (this.mongoConnected) {
       await LeaveRequestModel.create(record);
       return record;
@@ -708,11 +604,7 @@ class WorkspaceStore {
     return record;
   }
 
-  async updateLeaveStatus(
-    leaveId: string,
-    status: LeaveStatus,
-    reviewedBy: string
-  ): Promise<LeaveRequestRecord | undefined> {
+  async updateLeaveStatus(leaveId, status, reviewedBy) {
     const reviewedAt = getDateOffsetISO(0);
     if (this.mongoConnected) {
       const updated = await LeaveRequestModel.findOneAndUpdate(
@@ -721,15 +613,13 @@ class WorkspaceStore {
         { new: true }
       ).lean();
       if (updated && status === 'Approved') {
-        const leave = updated as unknown as LeaveRequestRecord;
         const today = getDateOffsetISO(0);
-        if (leave.startDate <= today && leave.endDate >= today) {
-          const newMode: WorkMode =
-            leave.type === 'Work From Home (WFH)' ? 'remote' : 'leave';
-          await UserModel.updateOne({ userId: leave.userId }, { $set: { workMode: newMode } });
+        if (updated.startDate <= today && updated.endDate >= today) {
+          const newMode = updated.type === 'Work From Home (WFH)' ? 'remote' : 'leave';
+          await UserModel.updateOne({ userId: updated.userId }, { $set: { workMode: newMode } });
         }
       }
-      return updated ? (updated as unknown as LeaveRequestRecord) : undefined;
+      return updated || undefined;
     }
 
     const idx = this.leaves.findIndex((l) => l.leaveId === leaveId);
@@ -758,14 +648,14 @@ class WorkspaceStore {
     return this.leaves[idx];
   }
 
-  async getStandupsByDate(date: string): Promise<StandupLogRecord[]> {
+  async getStandupsByDate(date) {
     if (this.mongoConnected) {
-      return (await StandupLogModel.find({ date }).sort({ createdAt: -1 }).lean()) as unknown as StandupLogRecord[];
+      return StandupLogModel.find({ date }).sort({ createdAt: -1 }).lean();
     }
     return this.standups.filter((s) => s.date === date);
   }
 
-  async createStandup(record: StandupLogRecord): Promise<StandupLogRecord> {
+  async createStandup(record) {
     if (this.mongoConnected) {
       await StandupLogModel.create(record);
       return record;
@@ -774,7 +664,7 @@ class WorkspaceStore {
     return record;
   }
 
-  addGateLog(log: GateScanLogRecord): void {
+  addGateLog(log) {
     this.gateLogs.unshift(log);
     if (this.gateLogs.length > 25) {
       this.gateLogs.pop();

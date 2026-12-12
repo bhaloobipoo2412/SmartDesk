@@ -8,75 +8,48 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import type {
-  LeaveRequestItem,
-  LeaveType,
-  UserProfile,
-  UserRole,
-} from '../types/smartdesk';
 
-interface LeaveTrackerViewProps {
-  leaves: LeaveRequestItem[];
-  currentUser: UserProfile | null;
-  onCreateLeave: (payload: {
-    type: LeaveType;
-    startDate: string;
-    endDate: string;
-    reason: string;
-  }) => Promise<void>;
-  onReviewLeave: (
-    leaveId: string,
-    status: 'Approved' | 'Rejected'
-  ) => Promise<void>;
-  onSwitchRole: (role: UserRole) => void;
-}
-
-const LEAVE_TYPES: LeaveType[] = [
+const LEAVE_TYPES = [
   'Work From Home (WFH)',
   'Annual Leave',
   'Sick Leave',
 ];
 
-function getTodayISO(): string {
+function getTodayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
   ).padStart(2, '0')}`;
 }
 
-function formatMonthYear(year: number, monthIndex: number): string {
+function formatMonthYear(year, monthIndex) {
   return new Date(year, monthIndex, 1).toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric',
   });
 }
 
-export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
+export function LeaveTrackerView({
   leaves,
   currentUser,
   onCreateLeave,
   onReviewLeave,
   onSwitchRole,
-}) => {
+}) {
   const todayISO = getTodayISO();
   const initialDate = new Date();
   const [calYear, setCalYear] = useState(initialDate.getFullYear());
   const [calMonth, setCalMonth] = useState(initialDate.getMonth());
-  const [calMode, setCalMode] = useState<'month' | 'week'>('month');
-  const [statusFilter, setStatusFilter] = useState<
-    'All' | 'Pending' | 'Approved' | 'Rejected'
-  >('All');
+  const [calMode, setCalMode] = useState('month');
+  const [statusFilter, setStatusFilter] = useState('All');
 
-  const [reqType, setReqType] = useState<LeaveType>('Work From Home (WFH)');
+  const [reqType, setReqType] = useState('Work From Home (WFH)');
   const [startDate, setStartDate] = useState(todayISO);
   const [endDate, setEndDate] = useState(todayISO);
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [reviewingId, setReviewingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
+  const [reviewingId, setReviewingId] = useState(null);
+  const [feedback, setFeedback] = useState(null);
 
   const calendarDays = useMemo(() => {
     if (calMode === 'week') {
@@ -98,12 +71,8 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
 
     const firstDay = new Date(calYear, calMonth, 1);
     const lastDay = new Date(calYear, calMonth + 1, 0);
-    const startPad = (firstDay.getDay() + 6) % 7; // Mon=0 .. Sun=6
-    const cells: Array<{
-      dateISO: string;
-      dayNum: number;
-      inCurrentMonth: boolean;
-    }> = [];
+    const startPad = (firstDay.getDay() + 6) % 7;
+    const cells = [];
 
     for (let i = startPad - 1; i >= 0; i--) {
       const d = new Date(calYear, calMonth, -i);
@@ -162,7 +131,7 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
     }
   }
 
-  async function handleSubmitRequest(e: React.FormEvent) {
+  async function handleSubmitRequest(e) {
     e.preventDefault();
     setFeedback(null);
     setSubmitting(true);
@@ -183,10 +152,7 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
     }
   }
 
-  async function handleDecision(
-    leaveId: string,
-    decision: 'Approved' | 'Rejected'
-  ) {
+  async function handleDecision(leaveId, decision) {
     setFeedback(null);
     setReviewingId(leaveId);
     try {
@@ -225,7 +191,6 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left: Team Hybrid Calendar */}
         <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3">
@@ -282,7 +247,6 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
             </div>
           </div>
 
-          {/* Weekday Headers */}
           <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-medium text-slate-500 dark:text-slate-400">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
               <div key={d} className="py-1">
@@ -291,7 +255,6 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
             ))}
           </div>
 
-          {/* Calendar Grid */}
           <div className="grid grid-cols-7 gap-1.5">
             {calendarDays.map((cell) => {
               const dayLeaves = leaves.filter(
@@ -361,7 +324,6 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
           </div>
         </div>
 
-        {/* Right: Request Submission Form */}
         <div className="xl:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -379,7 +341,7 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
               </label>
               <select
                 value={reqType}
-                onChange={(e) => setReqType(e.target.value as LeaveType)}
+                onChange={(e) => setReqType(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 {LEAVE_TYPES.map((t) => (
@@ -443,7 +405,6 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
         </div>
       </div>
 
-      {/* Approval Queue & All Requests Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -471,7 +432,7 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
               </button>
             )}
             <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-              {(['All', 'Pending', 'Approved', 'Rejected'] as const).map((tab) => (
+              {['All', 'Pending', 'Approved', 'Rejected'].map((tab) => (
                 <button
                   key={tab}
                   type="button"
@@ -583,4 +544,4 @@ export const LeaveTrackerView: React.FC<LeaveTrackerViewProps> = ({
       </div>
     </div>
   );
-};
+}

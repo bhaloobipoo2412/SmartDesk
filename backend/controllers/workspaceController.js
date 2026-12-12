@@ -1,39 +1,32 @@
-import type { Request, Response } from 'express';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   createSignedQrToken,
   signSessionToken,
   verifySignedQrToken,
-  type AuthenticatedRequest,
-} from '../middleware/auth.ts';
+} from '../middleware/auth.js';
 import {
   getDateOffsetISO,
   getTimeNowFormatted,
   store,
-  type BookingRecord,
-  type LeaveRequestRecord,
-  type StandupLogRecord,
-} from '../data/store.ts';
-import type { TimeSlot } from '../models/Booking.ts';
-import type { LeaveStatus, LeaveType } from '../models/LeaveRequest.ts';
+} from '../data/store.js';
 
-const VALID_TIME_SLOTS: TimeSlot[] = [
+const VALID_TIME_SLOTS = [
   'Full Day (09:00 - 18:00)',
   'Morning (09:00 - 13:00)',
   'Afternoon (13:00 - 18:00)',
 ];
 
-const VALID_LEAVE_TYPES: LeaveType[] = [
+const VALID_LEAVE_TYPES = [
   'Annual Leave',
   'Sick Leave',
   'Work From Home (WFH)',
 ];
 
-function isIsoDate(value: unknown): value is string {
+function isIsoDate(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
-function isNonEmptyString(value: unknown, maxLen = 500): value is string {
+function isNonEmptyString(value, maxLen = 500) {
   return (
     typeof value === 'string' &&
     value.trim().length > 0 &&
@@ -41,12 +34,11 @@ function isNonEmptyString(value: unknown, maxLen = 500): value is string {
   );
 }
 
-export async function switchSession(req: Request, res: Response): Promise<void> {
+export async function switchSession(req, res) {
   const { role } = req.body ?? {};
   const targetRole = role === 'admin' ? 'admin' : 'employee';
   const users = await store.getAllUsers();
-  const user =
-    users.find((u) => u.role === targetRole) ?? users[0];
+  const user = users.find((u) => u.role === targetRole) ?? users[0];
 
   if (!user) {
     res.status(404).json({ error: 'No workspace user found.' });
@@ -65,7 +57,7 @@ export async function switchSession(req: Request, res: Response): Promise<void> 
   res.json({ token, user });
 }
 
-export async function getFloorPlan(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function getFloorPlan(req, res) {
   const dateParam = req.query.date;
   const date = isIsoDate(dateParam) ? dateParam : getDateOffsetISO(0);
 
@@ -82,7 +74,7 @@ export async function getFloorPlan(req: AuthenticatedRequest, res: Response): Pr
   });
 }
 
-export async function createBooking(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function createBooking(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -95,7 +87,7 @@ export async function createBooking(req: AuthenticatedRequest, res: Response): P
   }
 
   const targetDate = isIsoDate(date) ? date : getDateOffsetISO(0);
-  const slot: TimeSlot = VALID_TIME_SLOTS.includes(timeSlot)
+  const slot = VALID_TIME_SLOTS.includes(timeSlot)
     ? timeSlot
     : 'Full Day (09:00 - 18:00)';
 
@@ -116,7 +108,7 @@ export async function createBooking(req: AuthenticatedRequest, res: Response): P
     return;
   }
 
-  const userConflict = activeForDate.find((b) => b.userId === req.user!.userId);
+  const userConflict = activeForDate.find((b) => b.userId === req.user.userId);
   if (userConflict) {
     res.status(409).json({
       error: `Daily limit reached: You already hold an active reservation (${userConflict.deskCode}) for ${targetDate}. Release it first to switch desks.`,
@@ -128,7 +120,7 @@ export async function createBooking(req: AuthenticatedRequest, res: Response): P
   const now = Date.now();
   const qrToken = createSignedQrToken(bookingId, req.user.userId, now);
 
-  const newBooking: BookingRecord = {
+  const newBooking = {
     bookingId,
     deskId: desk.deskId,
     deskCode: desk.code,
@@ -147,7 +139,7 @@ export async function createBooking(req: AuthenticatedRequest, res: Response): P
   res.status(201).json({ booking: newBooking });
 }
 
-export async function cancelBooking(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function cancelBooking(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -176,7 +168,7 @@ export async function cancelBooking(req: AuthenticatedRequest, res: Response): P
   res.json({ booking: updated });
 }
 
-export async function refreshQrToken(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function refreshQrToken(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -209,7 +201,7 @@ export async function refreshQrToken(req: AuthenticatedRequest, res: Response): 
   res.json({ booking: updated });
 }
 
-export async function verifyQrCheckIn(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function verifyQrCheckIn(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -299,16 +291,16 @@ export async function verifyQrCheckIn(req: AuthenticatedRequest, res: Response):
   });
 }
 
-export async function getGateLogs(_req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function getGateLogs(_req, res) {
   res.json({ gateLogs: store.gateLogs });
 }
 
-export async function getLeaves(_req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function getLeaves(_req, res) {
   const [leaves, users] = await Promise.all([store.getLeaves(), store.getAllUsers()]);
   res.json({ leaves, teamCount: users.length });
 }
 
-export async function createLeave(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function createLeave(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -332,7 +324,7 @@ export async function createLeave(req: AuthenticatedRequest, res: Response): Pro
     return;
   }
 
-  const leave: LeaveRequestRecord = {
+  const leave = {
     leaveId: `LV-${Date.now().toString().slice(-5)}`,
     userId: req.user.userId,
     userName: req.user.name,
@@ -348,7 +340,7 @@ export async function createLeave(req: AuthenticatedRequest, res: Response): Pro
   res.status(201).json({ leave });
 }
 
-export async function reviewLeave(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function reviewLeave(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -356,7 +348,7 @@ export async function reviewLeave(req: AuthenticatedRequest, res: Response): Pro
 
   const { leaveId } = req.params;
   const { status } = req.body ?? {};
-  const validDecision: LeaveStatus | null =
+  const validDecision =
     status === 'Approved' || status === 'Rejected' ? status : null;
 
   if (!isNonEmptyString(leaveId, 64) || !validDecision) {
@@ -373,14 +365,14 @@ export async function reviewLeave(req: AuthenticatedRequest, res: Response): Pro
   res.json({ leave: updated });
 }
 
-export async function getStandups(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function getStandups(req, res) {
   const dateParam = req.query.date;
   const date = isIsoDate(dateParam) ? dateParam : getDateOffsetISO(0);
   const standups = await store.getStandupsByDate(date);
   res.json({ date, standups });
 }
 
-export async function createStandup(req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function createStandup(req, res) {
   if (!req.user) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
@@ -405,7 +397,7 @@ export async function createStandup(req: AuthenticatedRequest, res: Response): P
     now.getMinutes()
   ).padStart(2, '0')}`;
 
-  const entry: StandupLogRecord = {
+  const entry = {
     standupId: `ST-${Date.now().toString().slice(-5)}`,
     userId: req.user.userId,
     userName: req.user.name,
@@ -422,10 +414,7 @@ export async function createStandup(req: AuthenticatedRequest, res: Response): P
   res.status(201).json({ standup: entry });
 }
 
-export async function generateStandupDigest(
-  req: AuthenticatedRequest,
-  res: Response
-): Promise<void> {
+export async function generateStandupDigest(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim().length === 0 || apiKey === 'MY_GEMINI_API_KEY') {
     res.status(400).json({
@@ -517,7 +506,7 @@ export async function generateStandupDigest(
   }
 }
 
-export async function getAnalytics(_req: AuthenticatedRequest, res: Response): Promise<void> {
+export async function getAnalytics(_req, res) {
   const today = getDateOffsetISO(0);
   const [desks, todayBookings, users, leaves] = await Promise.all([
     store.getAllDesks(),
@@ -541,7 +530,6 @@ export async function getAnalytics(_req: AuthenticatedRequest, res: Response): P
 
   const pendingLeaves = leaves.filter((l) => l.status === 'Pending').length;
 
-  // Hybrid work distribution derived from users + approved leaves active today
   let onSiteCount = 0;
   let remoteCount = 0;
   let onLeaveCount = 0;
@@ -569,10 +557,9 @@ export async function getAnalytics(_req: AuthenticatedRequest, res: Response): P
     }
   }
 
-  // Weekly utilization trend (Mon-Fri) with live today figure blended in
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const todayDayName = dayNames[new Date().getDay()];
-  const weekdayMap: Record<string, { booked: number; checkedIn: number }> = {
+  const weekdayMap = {
     Mon: { booked: 17, checkedIn: 15 },
     Tue: { booked: 21, checkedIn: 19 },
     Wed: { booked: 22, checkedIn: 20 },
@@ -583,7 +570,7 @@ export async function getAnalytics(_req: AuthenticatedRequest, res: Response): P
     weekdayMap[todayDayName] = { booked: bookedToday, checkedIn: checkedInToday };
   }
 
-  const weeklyOccupancy = (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const).map((day) => ({
+  const weeklyOccupancy = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((day) => ({
     day,
     bookedCapacity: weekdayMap[day].booked,
     actualCheckIns: weekdayMap[day].checkedIn,
@@ -600,14 +587,12 @@ export async function getAnalytics(_req: AuthenticatedRequest, res: Response): P
     { hour: '18:00', bookedCapacity: Math.max(2, Math.round(bookedToday * 0.25)), actualCheckIns: Math.max(2, Math.round(checkedInToday * 0.25)) },
   ];
 
-  const zoneBreakdown = (
-    [
-      'Engineering Pod',
-      'Quiet Focus Zone',
-      'Creative Lounge',
-      'Executive Window Desks',
-    ] as const
-  ).map((zone) => {
+  const zoneBreakdown = [
+    'Engineering Pod',
+    'Quiet Focus Zone',
+    'Creative Lounge',
+    'Executive Window Desks',
+  ].map((zone) => {
     const total = desks.filter((d) => d.zone === zone).length;
     const occupied = todayBookings.filter((b) => b.zone === zone).length;
     const checkedIn = todayBookings.filter(

@@ -1,30 +1,8 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose from 'mongoose';
 
-export type BookingStatus = 'Booked' | 'Checked-In (On-Site)' | 'Cancelled';
-export type TimeSlot =
-  | 'Full Day (09:00 - 18:00)'
-  | 'Morning (09:00 - 13:00)'
-  | 'Afternoon (13:00 - 18:00)';
+const { Schema } = mongoose;
 
-export interface IBooking extends Document {
-  bookingId: string;
-  deskId: string;
-  deskCode: string;
-  zone: string;
-  userId: string;
-  userName: string;
-  userRoleTitle: string;
-  date: string; // YYYY-MM-DD
-  timeSlot: TimeSlot;
-  status: BookingStatus;
-  qrToken: string;
-  qrGeneratedAt: number;
-  checkedInAt?: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const BookingSchema = new Schema<IBooking>(
+const BookingSchema = new Schema(
   {
     bookingId: { type: String, required: true, unique: true, index: true },
     deskId: { type: String, required: true, index: true },
@@ -80,4 +58,4 @@ BookingSchema.index(
 );
 
 export const BookingModel =
-  mongoose.models.Booking || mongoose.model<IBooking>('Booking', BookingSchema);
+  mongoose.models.Booking || mongoose.model('Booking', BookingSchema);

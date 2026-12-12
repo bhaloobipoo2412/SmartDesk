@@ -1,25 +1,8 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose from 'mongoose';
 
-export type LeaveType = 'Annual Leave' | 'Sick Leave' | 'Work From Home (WFH)';
-export type LeaveStatus = 'Pending' | 'Approved' | 'Rejected';
+const { Schema } = mongoose;
 
-export interface ILeaveRequest extends Document {
-  leaveId: string;
-  userId: string;
-  userName: string;
-  department: string;
-  type: LeaveType;
-  startDate: string; // YYYY-MM-DD
-  endDate: string; // YYYY-MM-DD
-  reason: string;
-  status: LeaveStatus;
-  reviewedBy?: string;
-  reviewedAt?: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const LeaveRequestSchema = new Schema<ILeaveRequest>(
+const LeaveRequestSchema = new Schema(
   {
     leaveId: { type: String, required: true, unique: true, index: true },
     userId: { type: String, required: true, index: true },
@@ -49,4 +32,4 @@ LeaveRequestSchema.index({ status: 1, startDate: 1 });
 
 export const LeaveRequestModel =
   mongoose.models.LeaveRequest ||
-  mongoose.model<ILeaveRequest>('LeaveRequest', LeaveRequestSchema);
+  mongoose.model('LeaveRequest', LeaveRequestSchema);

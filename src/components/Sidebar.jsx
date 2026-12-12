@@ -10,24 +10,8 @@ import {
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
-import type { NavSection, UserProfile, UserRole } from '../types/smartdesk';
 
-interface SidebarProps {
-  activeSection: NavSection;
-  onSelectSection: (section: NavSection) => void;
-  collapsed: boolean;
-  onToggleCollapse: () => void;
-  currentUser: UserProfile | null;
-  onSwitchRole: (role: UserRole) => void;
-  switchingRole: boolean;
-  pendingLeavesCount: number;
-}
-
-const NAV_ITEMS: Array<{
-  id: NavSection;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
+const NAV_ITEMS = [
   { id: 'dashboard', label: 'Command Dashboard', icon: LayoutDashboard },
   { id: 'floor-plan', label: 'Interactive Floor Plan', icon: MapPin },
   { id: 'qr-entry', label: 'QR Entry & Attendance', icon: QrCode },
@@ -35,7 +19,7 @@ const NAV_ITEMS: Array<{
   { id: 'standup-feed', label: 'Daily Standup Feed', icon: MessageSquareText },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({
+export function Sidebar({
   activeSection,
   onSelectSection,
   collapsed,
@@ -44,14 +28,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSwitchRole,
   switchingRole,
   pendingLeavesCount,
-}) => {
+}) {
   return (
     <aside
       className={`fixed inset-y-0 left-0 z-30 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-[width] duration-200 ${
         collapsed ? 'w-[72px]' : 'w-[256px]'
       }`}
     >
-      {/* Brand Row */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2.5 overflow-hidden">
           <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 text-white font-display font-bold text-sm tracking-tight">
@@ -77,7 +60,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Navigation Links */}
       <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto" aria-label="Primary Workspace Navigation">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -116,7 +98,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* RBAC Role Switcher & User Identity */}
       <div className="p-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
         {!collapsed && (
           <div>
@@ -174,4 +155,4 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
     </aside>
   );
-};
+}

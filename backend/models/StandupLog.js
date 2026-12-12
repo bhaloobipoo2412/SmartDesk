@@ -1,21 +1,8 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose from 'mongoose';
 
-export interface IStandupLog extends Document {
-  standupId: string;
-  userId: string;
-  userName: string;
-  userRoleTitle: string;
-  department: string;
-  date: string; // YYYY-MM-DD
-  yesterday: string;
-  today: string;
-  blockers: string;
-  submittedAt: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
+const { Schema } = mongoose;
 
-const StandupLogSchema = new Schema<IStandupLog>(
+const StandupLogSchema = new Schema(
   {
     standupId: { type: String, required: true, unique: true, index: true },
     userId: { type: String, required: true, index: true },
@@ -35,4 +22,4 @@ StandupLogSchema.index({ date: 1, userId: 1 });
 
 export const StandupLogModel =
   mongoose.models.StandupLog ||
-  mongoose.model<IStandupLog>('StandupLog', StandupLogSchema);
+  mongoose.model('StandupLog', StandupLogSchema);

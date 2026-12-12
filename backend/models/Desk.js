@@ -1,26 +1,8 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose from 'mongoose';
 
-export type DeskZone =
-  | 'Engineering Pod'
-  | 'Quiet Focus Zone'
-  | 'Creative Lounge'
-  | 'Executive Window Desks';
+const { Schema } = mongoose;
 
-export interface IDesk extends Document {
-  deskId: string;
-  code: string;
-  zone: DeskZone;
-  row: number;
-  col: number;
-  amenities: string[];
-  hasDualMonitor: boolean;
-  isStandingDesk: boolean;
-  status: 'active' | 'maintenance';
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const DeskSchema = new Schema<IDesk>(
+const DeskSchema = new Schema(
   {
     deskId: { type: String, required: true, unique: true, index: true },
     code: { type: String, required: true, unique: true, uppercase: true, trim: true },
@@ -52,4 +34,4 @@ const DeskSchema = new Schema<IDesk>(
 DeskSchema.index({ zone: 1, row: 1, col: 1 });
 
 export const DeskModel =
-  mongoose.models.Desk || mongoose.model<IDesk>('Desk', DeskSchema);
+  mongoose.models.Desk || mongoose.model('Desk', DeskSchema);

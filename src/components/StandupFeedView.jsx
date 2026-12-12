@@ -7,31 +7,14 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
-import type {
-  AiStandupDigest,
-  StandupLogItem,
-  UserProfile,
-} from '../types/smartdesk';
 
-interface StandupFeedViewProps {
-  standups: StandupLogItem[];
-  date: string;
-  currentUser: UserProfile | null;
-  onCreateStandup: (payload: {
-    yesterday: string;
-    today: string;
-    blockers: string;
-  }) => Promise<void>;
-  onGenerateDigest: () => Promise<AiStandupDigest>;
-}
-
-export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
+export function StandupFeedView({
   standups,
   date,
   currentUser,
   onCreateStandup,
   onGenerateDigest,
-}) => {
+}) {
   const [yesterday, setYesterday] = useState('');
   const [todayPlan, setTodayPlan] = useState('');
   const [blockers, setBlockers] = useState('');
@@ -39,14 +22,11 @@ export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
   const [onlyBlockers, setOnlyBlockers] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
-  const [submitNotice, setSubmitNotice] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
+  const [submitNotice, setSubmitNotice] = useState(null);
 
   const [digestLoading, setDigestLoading] = useState(false);
-  const [digestError, setDigestError] = useState<string | null>(null);
-  const [digestResult, setDigestResult] = useState<AiStandupDigest | null>(null);
+  const [digestError, setDigestError] = useState(null);
+  const [digestResult, setDigestResult] = useState(null);
 
   const filteredStandups = useMemo(() => {
     return standups.filter((s) => {
@@ -65,7 +45,7 @@ export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
     });
   }, [standups, searchQuery, onlyBlockers]);
 
-  async function handleSubmitStandup(e: React.FormEvent) {
+  async function handleSubmitStandup(e) {
     e.preventDefault();
     setSubmitNotice(null);
     setSubmitting(true);
@@ -110,9 +90,7 @@ export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Standup Form + AI Digest Engine */}
         <div className="xl:col-span-5 space-y-6">
-          {/* Structured 3-Field Standup Check-In Form */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
             <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -193,7 +171,6 @@ export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
             </form>
           </div>
 
-          {/* AI Executive Summary Feature */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -287,7 +264,6 @@ export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Team Async Standup Feed */}
         <div className="xl:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -394,4 +370,4 @@ export const StandupFeedView: React.FC<StandupFeedViewProps> = ({
       </div>
     </div>
   );
-};
+}

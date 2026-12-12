@@ -9,27 +9,8 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import type {
-  BookingItem,
-  DeskItem,
-  DeskZone,
-  TimeSlot,
-  UserProfile,
-} from '../types/smartdesk';
 
-interface FloorPlanMatrixProps {
-  desks: DeskItem[];
-  bookings: BookingItem[];
-  selectedDate: string;
-  onChangeDate: (date: string) => void;
-  currentUser: UserProfile | null;
-  onBookDesk: (deskId: string, timeSlot: TimeSlot) => Promise<void>;
-  onCancelBooking: (bookingId: string) => Promise<void>;
-  onNavigateToQr: () => void;
-  loading: boolean;
-}
-
-const ZONES: Array<'All Zones' | DeskZone> = [
+const ZONES = [
   'All Zones',
   'Engineering Pod',
   'Quiet Focus Zone',
@@ -37,20 +18,20 @@ const ZONES: Array<'All Zones' | DeskZone> = [
   'Executive Window Desks',
 ];
 
-const TIME_SLOTS: TimeSlot[] = [
+const TIME_SLOTS = [
   'Full Day (09:00 - 18:00)',
   'Morning (09:00 - 13:00)',
   'Afternoon (13:00 - 18:00)',
 ];
 
-function getTodayISO(): string {
+function getTodayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
     d.getDate()
   ).padStart(2, '0')}`;
 }
 
-function getTomorrowISO(): string {
+function getTomorrowISO() {
   const d = new Date();
   d.setDate(d.getDate() + 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
@@ -58,7 +39,7 @@ function getTomorrowISO(): string {
   ).padStart(2, '0')}`;
 }
 
-export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
+export function FloorPlanMatrix({
   desks,
   bookings,
   selectedDate,
@@ -68,20 +49,20 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
   onCancelBooking,
   onNavigateToQr,
   loading,
-}) => {
-  const [zoneFilter, setZoneFilter] = useState<'All Zones' | DeskZone>('All Zones');
-  const [selectedSlot, setSelectedSlot] = useState<TimeSlot>('Full Day (09:00 - 18:00)');
-  const [activeDesk, setActiveDesk] = useState<DeskItem | null>(null);
-  const [hoveredDeskId, setHoveredDeskId] = useState<string | null>(null);
+}) {
+  const [zoneFilter, setZoneFilter] = useState('All Zones');
+  const [selectedSlot, setSelectedSlot] = useState('Full Day (09:00 - 18:00)');
+  const [activeDesk, setActiveDesk] = useState(null);
+  const [hoveredDeskId, setHoveredDeskId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [successMsg, setSuccessMsg] = useState(null);
 
   const todayISO = getTodayISO();
   const tomorrowISO = getTomorrowISO();
 
   const bookingByDeskId = useMemo(() => {
-    const map = new Map<string, BookingItem>();
+    const map = new Map();
     for (const b of bookings) {
       if (b.status !== 'Cancelled') {
         map.set(b.deskId, b);
@@ -99,7 +80,7 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
   );
 
   const visibleZones = useMemo(() => {
-    const list: DeskZone[] = [
+    const list = [
       'Engineering Pod',
       'Quiet Focus Zone',
       'Creative Lounge',
@@ -116,7 +97,7 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
     return { total, available, mine, othersOccupied: Math.max(0, occupied - mine) };
   }, [desks.length, bookingByDeskId.size, myBookingForDate]);
 
-  async function handleConfirmBook(desk: DeskItem) {
+  async function handleConfirmBook(desk) {
     setErrorMsg(null);
     setSuccessMsg(null);
     setSubmitting(true);
@@ -133,7 +114,7 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
     }
   }
 
-  async function handleRelease(booking: BookingItem) {
+  async function handleRelease(booking) {
     setErrorMsg(null);
     setSuccessMsg(null);
     setSubmitting(true);
@@ -150,7 +131,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Toolbar: Date, Time Slot, and Zone Filter */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -193,7 +173,7 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
               <Clock className="w-4 h-4 shrink-0" />
               <select
                 value={selectedSlot}
-                onChange={(e) => setSelectedSlot(e.target.value as TimeSlot)}
+                onChange={(e) => setSelectedSlot(e.target.value)}
                 className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 {TIME_SLOTS.map((slot) => (
@@ -205,7 +185,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
             </label>
           </div>
 
-          {/* Color + Text State Legend (accessible, non-hue-only) */}
           <div className="flex flex-wrap items-center gap-5 text-xs text-slate-600 dark:text-slate-300">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-sm bg-emerald-500/20 border border-emerald-500 inline-block" />
@@ -222,7 +201,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
           </div>
         </div>
 
-        {/* Zone Filter Tabs */}
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
           {ZONES.map((zone) => (
             <button
@@ -241,7 +219,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
         </div>
       </div>
 
-      {/* Current User Active Booking Banner */}
       {myBookingForDate && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/30">
           <div className="text-sm text-slate-800 dark:text-slate-200">
@@ -275,7 +252,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
         </div>
       )}
 
-      {/* Validation & Feedback Banners */}
       {errorMsg && (
         <div
           role="alert"
@@ -293,7 +269,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
         </div>
       )}
 
-      {/* Main Architectural 2D Floor Plan + Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -417,7 +392,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
                               </div>
                             </button>
 
-                            {/* Hover Tooltip for Occupied / Reserved Desks */}
                             {hoveredDeskId === desk.deskId && booking && (
                               <div
                                 role="tooltip"
@@ -451,7 +425,6 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
           )}
         </div>
 
-        {/* Desk Details & Action Panel */}
         <div className="xl:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
           <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
             Workstation Inspector
@@ -583,4 +556,4 @@ export const FloorPlanMatrix: React.FC<FloorPlanMatrixProps> = ({
       </div>
     </div>
   );
-};
+}

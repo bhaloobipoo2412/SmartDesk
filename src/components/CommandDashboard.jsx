@@ -14,22 +14,9 @@ import {
   YAxis,
 } from 'recharts';
 import { ArrowRight } from 'lucide-react';
-import type { AnalyticsPayload, NavSection } from '../types/smartdesk';
 
-interface CommandDashboardProps {
-  analytics: AnalyticsPayload | null;
-  loading: boolean;
-  isDark: boolean;
-  onNavigate: (section: NavSection) => void;
-}
-
-export const CommandDashboard: React.FC<CommandDashboardProps> = ({
-  analytics,
-  loading,
-  isDark,
-  onNavigate,
-}) => {
-  const [chartView, setChartView] = useState<'weekly' | 'hourly'>('weekly');
+export function CommandDashboard({ analytics, loading, isDark, onNavigate }) {
+  const [chartView, setChartView] = useState('weekly');
 
   const axisColor = isDark ? '#94a3b8' : '#64748b';
   const gridColor = isDark ? '#1e293b' : '#f1f5f9';
@@ -60,7 +47,6 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 4 Executive KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -124,9 +110,7 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
         </div>
       </div>
 
-      {/* Charts Row */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        {/* Peak Office Occupancy Chart */}
         <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
@@ -279,7 +263,6 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
           </div>
         </div>
 
-        {/* Hybrid Work Distribution Donut */}
         <div className="xl:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -348,7 +331,6 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
         </div>
       </div>
 
-      {/* Zone Utilization Table */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div>
@@ -421,4 +403,4 @@ export const CommandDashboard: React.FC<CommandDashboardProps> = ({
       </div>
     </div>
   );
-};
+}

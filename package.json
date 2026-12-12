@@ -4,12 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
-    "start": "tsx server.ts",
+    "dev": "node server.js",
+    "start": "node server.js",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "clean": "rm -rf dist",
+    "lint": "node --check server.js && node --check vite.config.js && node --check backend/routes/api.js && node --check backend/controllers/workspaceController.js && node --check backend/data/store.js && node --check backend/middleware/auth.js && node --check backend/models/User.js && node --check backend/models/Desk.js && node --check backend/models/Booking.js && node --check backend/models/LeaveRequest.js && node --check backend/models/StandupLog.js"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

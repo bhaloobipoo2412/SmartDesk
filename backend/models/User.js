@@ -1,22 +1,8 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose from 'mongoose';
 
-export type UserRole = 'admin' | 'employee';
-export type WorkMode = 'onsite' | 'remote' | 'leave';
+const { Schema } = mongoose;
 
-export interface IUser extends Document {
-  userId: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  department: string;
-  jobTitle: string;
-  avatarInitials: string;
-  workMode: WorkMode;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const UserSchema = new Schema<IUser>(
+const UserSchema = new Schema(
   {
     userId: { type: String, required: true, unique: true, index: true },
     name: { type: String, required: true, trim: true, maxlength: 100 },
@@ -49,4 +35,4 @@ const UserSchema = new Schema<IUser>(
 UserSchema.index({ department: 1, workMode: 1 });
 
 export const UserModel =
-  mongoose.models.User || mongoose.model<IUser>('User', UserSchema);
+  mongoose.models.User || mongoose.model('User', UserSchema);

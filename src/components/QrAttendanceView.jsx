@@ -8,23 +8,6 @@ import {
   ScanLine,
   ShieldAlert,
 } from 'lucide-react';
-import type {
-  BookingItem,
-  GateScanLogItem,
-  UserProfile,
-} from '../types/smartdesk';
-
-interface QrAttendanceViewProps {
-  currentUser: UserProfile | null;
-  myActiveBooking: BookingItem | null;
-  gateLogs: GateScanLogItem[];
-  onRefreshQr: (bookingId: string) => Promise<void>;
-  onSimulateGateScan: (qrToken: string, gate: string) => Promise<{
-    alreadyCheckedIn: boolean;
-    booking: BookingItem;
-  }>;
-  onNavigateToFloorPlan: () => void;
-}
 
 const GATES = [
   'Turnstile A-01 (Main Lobby)',
@@ -32,22 +15,19 @@ const GATES = [
   'Studio Elevator Gate C',
 ];
 
-export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
+export function QrAttendanceView({
   currentUser,
   myActiveBooking,
   gateLogs,
   onRefreshQr,
   onSimulateGateScan,
   onNavigateToFloorPlan,
-}) => {
+}) {
   const [selectedGate, setSelectedGate] = useState(GATES[0]);
   const [customTokenInput, setCustomTokenInput] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [scanMessage, setScanMessage] = useState<{
-    type: 'success' | 'error';
-    text: string;
-  } | null>(null);
+  const [scanMessage, setScanMessage] = useState(null);
 
   async function handleRefreshToken() {
     if (!myActiveBooking) return;
@@ -69,7 +49,7 @@ export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
     }
   }
 
-  async function handleGateScan(tokenOverride?: string) {
+  async function handleGateScan(tokenOverride) {
     const tokenToVerify = tokenOverride ?? myActiveBooking?.qrToken ?? '';
     if (!tokenToVerify) return;
     setScanning(true);
@@ -95,7 +75,6 @@ export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Live Employee QR Pass */}
         <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -195,7 +174,6 @@ export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
           )}
         </div>
 
-        {/* Right: Office Kiosk Scanner Simulator */}
         <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -251,7 +229,6 @@ export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
               </div>
             )}
 
-            {/* Manual Token Verification Input */}
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
@@ -288,7 +265,6 @@ export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
             )}
           </div>
 
-          {/* Live Gate Entry Audit Table */}
           <div className="pt-2">
             <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
               Recent Turnstile Check-In Log
@@ -343,4 +319,4 @@ export const QrAttendanceView: React.FC<QrAttendanceViewProps> = ({
       </div>
     </div>
   );
-};
+}

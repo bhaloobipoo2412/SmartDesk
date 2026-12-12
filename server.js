@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import apiRouter from './backend/routes/api.ts';
-import { store } from './backend/data/store.ts';
+import apiRouter from './backend/routes/api.js';
+import { store } from './backend/data/store.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
