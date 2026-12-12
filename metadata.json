@@ -1,0 +1,6 @@
+{
+  "name": "SmartDesk Hybrid",
+  "description": "Enterprise Hybrid Office & Workspace Management System with interactive floor plans, QR entry check-in, executive analytics, leave tracking, and AI standup digests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
